@@ -14,7 +14,7 @@ git remote add origin https://github.com/YOUR_ACCOUNT/YOUR_REPOSITORY.git
 git push -u origin main
 ```
 
-2. In [Liara](https://console.liara.ir/) provision a PostgreSQL database and a Docker application in Iran on the same private network. Confirm the region of the database, backups and app. Keep PostgreSQL private. Use a dedicated database and a role allowed to create and modify tables there. Start with one always-on app replica. Use port 8080. For the connected GitHub account grant access to this repository, select the main branch and root directory. Use the Docker platform, not the native .NET builder. If using the compiled archive instead, upload that ZIP directly as a Docker project. Both variants require access to the Microsoft runtime base image. The source build also needs NuGet.
+2. In [Liara](https://console.liara.ir/) provision a PostgreSQL database and a Docker application in Iran on the same private network. Confirm the region of the database, backups and app. Keep PostgreSQL private. Use a dedicated database and a role allowed to create and modify tables there. Start with one always-on app replica. Use port 8080. Deploy this existing app through the manual GitHub Actions procedure in [DEPLOYMENT.md](docs/DEPLOYMENT.md); do not also enable an independent Liara GitHub auto-deploy trigger. Set the Docker platform and Germany build location. The source build requires access to the Microsoft runtime base image and NuGet. Preserve the existing application and database when applying this procedure.
 3. Enable HTTPS and force all public HTTP to HTTPS at the edge before sign-in. Do not expose port 8080 publicly. Set these **runtime environment variables** in Liara before the first deployment. Never commit real values or paste them in chat.
 
 | Variable | Value |
@@ -65,7 +65,7 @@ python -m playwright install chromium
 python tests/browser.py
 ```
 
-The GitHub workflow builds the release, builds the Docker image and exercises the published app with PostgreSQL. It does not deploy. Check it before enabling automatic production releases. Rehearse your own peak on staging, including the real question count and phone networks. The global admission limiter allows 100 joins per second per process. Login allows 40 attempts per minute per process. Tune these limits with measurements before a mass start.
+The GitHub CI workflow performs a locked restore, Release build and publish, builds the Docker image, then runs the browser regression and optional burst flow against that image and an isolated PostgreSQL service. It does not deploy. The separate Liara workflow is manual-only and restricted to `main`; see [deployment instructions](docs/DEPLOYMENT.md). Rehearse your own peak on staging, including the real question count and phone networks. The global admission limiter allows 100 joins per second per process. Login allows 40 attempts per minute per process. Tune these limits with measurements before a mass start.
 
 ## Design and operational boundaries
 
@@ -75,3 +75,10 @@ The GitHub workflow builds the release, builds the Docker image and exercises th
 - Without codes the limit is tied to a browser cookie. Clearing cookies bypasses it. Use private school-issued codes for ranked events. Codes are bearer credentials, not verified legal identity. Only hashes are stored. Download them once and distribute privately. Lost sessions require staff to void the affected attempt for a replacement. A void preserves audit history. Shared devices should use a fresh private session per student.
 - Question bank is per contest, text only, four distinct options, 200 questions maximum. CSV uses UTF-8 comma delimiters, English digits, optional seconds and explanation, exact sample header. For Excel use Save As CSV UTF-8. No XLSX parser. Keep text fields quoted when they contain commas. Preview before adding. Avoid duplicate imports.
 - Reports load all matching runs in memory. Filter by version and class for larger events. No live synchronized game, public ranking, arbitrary HTML, custom image upload, SMS, multi-school tenancy or external analytics. This release has no standalone password recovery or self-service student data deletion. Retain owner access.
+
+## Engineering documentation
+
+- [Project context](docs/PROJECT_CONTEXT.md) and [architecture](docs/ARCHITECTURE.md)
+- [Deployment](docs/DEPLOYMENT.md) and [operations/recovery](docs/OPERATIONS.md)
+- [Engineering decisions](docs/DECISIONS.md), [roadmap](docs/ROADMAP.md), and [session handoff](docs/SESSION_HANDOFF.md)
+- [Changelog](CHANGELOG.md)

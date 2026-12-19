@@ -1,5 +1,9 @@
 {
+  "app": "schoolcontest",
+  "platform": "docker",
   "port": 8080,
-  "build": { "dockerfile": "./Dockerfile" },
-  "docker": { "timezone": "Asia/Tehran" }
+  "build": {
+    "dockerfile": "./Dockerfile",
+    "location": "germany"
+  }
 }

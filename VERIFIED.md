@@ -1,0 +1,5 @@
+# Verification scope
+
+Local Release publish using .NET SDK 10.0.405, ASP.NET Core 10.0.16, embedded PostgreSQL 19 test binary, a temporary HTTPS certificate and Chromium 138. Clean database migrations, bootstrap, password authentication, encrypted key configuration, RTL mobile registration, CSV preview and confirmation, publication, wrong answer reveal, refresh during countdown, timeout, report and export, second attempt rejection, cross-browser run isolation, code creation and entry, concurrent duplicate answers, assignment and moderator export denial passed. Three competing submissions produced one persisted choice. All 30 concurrent synthetic two-question runs completed with expected scores over loopback. This is a functional check, not an estimate of hosted capacity.
+
+No Docker engine, authenticated Liara account, remote GitHub repository or production database was available in the workspace. The Docker build, GitHub workflow, Liara proxy, actual school networks, backup restore, larger workloads and live cutover remain deployment checks. No independent security audit was performed.

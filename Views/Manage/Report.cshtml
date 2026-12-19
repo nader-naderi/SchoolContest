@@ -1,0 +1,40 @@
+@model List<Run>
+@{
+Contest c=ViewBag.C;Dictionary<int,Rules> versions=ViewBag.Versions;
+var active=Model.Where(x=>!x.Void).ToList();
+var done=active.Where(x=>x.Finished!=null).ToList();
+}
+<div class="row"><h1>@c.Title</h1><a href="/Manage/Edit/@c.Id">مدیریت</a>
+@if(ViewBag.Admin){<a class="button" asp-action="Report" asp-route-id="@c.Id" asp-route-export="true" asp-route-grade="@ViewBag.Grade" asp-route-version="@ViewBag.Version">خروجی CSV</a>}</div>
+<section><form method="get" class="grid">
+<label>کلاس<select name="grade"><option value="">همه</option>@foreach(string g in ViewBag.Grades){if(g!=""){<option selected="@(g==ViewBag.Grade)">@g</option>}}</select></label>
+<label>نسخه<select name="version"><option value="">همه</option>@foreach(int v in versions.Keys){<option selected="@(v==ViewBag.Version)">@v</option>}</select></label>
+<button>اعمال فیلتر</button></form></section>
+<section class="grid"><b>تلاش‌ها · @active.Count</b><b>کامل · @done.Count</b><b>ناتمام · @(active.Count-done.Count)</b>
+<b>میانگین امتیاز · @(done.Count==0?"—":done.Average(x=>x.Score).ToString("0.##"))</b>
+<b>درصد تکمیل · @(active.Count==0?"—":(100.0*done.Count/active.Count).ToString("0.#"))</b>
+<b>کمترین و بیشترین · @(done.Count==0?"—":done.Min(r=>r.Score)+" / "+done.Max(r=>r.Score))</b></section>
+@foreach(var pair in versions.Where(x=>ViewBag.Version==null||x.Key==ViewBag.Version).OrderByDescending(x=>x.Key)){
+var marks=active.Where(x=>x.EditionId==pair.Key).SelectMany(x=>x.Marks()).ToLookup(m=>m.Index);
+<details><summary>تحلیل سؤال‌ها · نسخه @pair.Key</summary>
+@for(int i=0;i<pair.Value.Items.Count;i++){
+var q=pair.Value.Items[i];var group=marks[i].ToList();
+<p>@(i+1) · @q.Text</p>
+@if(group.Count>0){
+int correct=group.Count(m=>m.Choice==q.Correct);
+<progress max="@group.Count" value="@correct"></progress>
+<small>@correct درست از @group.Count · @group.Count(m=>m.Choice==null) بی‌پاسخ · میانگین @((group.Average(m=>m.Millis)/1000).ToString("0.0")) ثانیه</small>
+@for(int j=1;j<=4;j++){<div>@(j==q.Correct?"✓":"") @q.Options[j-1] · @group.Count(m=>m.Choice==j)</div>}
+}}
+</details>}
+<h2>شرکت‌کنندگان</h2>
+@foreach(var run in Model){
+var rules=versions[run.EditionId];
+<details><summary>@run.Name · @run.Grade · @run.Score امتیاز · @(run.Void?"باطل":run.Finished==null?"ناتمام":"کامل")</summary>
+<p>@run.School · نسخه @run.EditionId · تلاش @run.Number · @Clock.Local(run.Created)</p>
+@foreach(var m in run.Marks()){
+var q=rules.Items[m.Index];
+<p>@q.Text — @(m.Choice==null?"بی‌پاسخ":q.Options[m.Choice.Value-1]) · @m.Points امتیاز · @(m.Millis/1000.0) ثانیه</p>}
+@if(ViewBag.Admin&&!run.Void){
+<form method="post" asp-action="Reset" asp-route-id="@run.Id" data-confirm="این نتیجه باطل و یک فرصت جایگزین داده شود؟"><button class="light">ابطال و اعطای فرصت مجدد</button></form>}
+</details>}

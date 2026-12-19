@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@(ViewData["Title"]??"مدیریت") | زنگ مسابقه</title>
+<link rel="stylesheet" href="/site.css" asp-append-version="true">
+<script defer src="/site.js" asp-append-version="true"></script>
+</head>
+<body class="@ViewData["Theme"]">
+<header><a class="brand" href="/"><span>✦</span> زنگ مسابقه</a>
+@if(User.Identity!.IsAuthenticated){
+<nav><a href="/Manage/Index">مسابقه‌ها</a>
+@if(!User.IsInRole("Moderator")){<a href="/Manage/Staff">کارکنان</a>}
+<form method="post" asp-controller="Manage" asp-action="Logout"><button class="light">خروج</button></form></nav>
+}else if(ViewData["Player"]==null){<a href="/Manage/Login">ورود مدیران</a>}
+else {<small>@ViewData["School"]</small>}
+</header>
+<main class="@(ViewData["Player"]==null?"wide":"small")">
+@if(TempData["Message"] is string msg){<p class="notice">@msg</p>}
+@RenderBody()
+</main>
+</body></html>

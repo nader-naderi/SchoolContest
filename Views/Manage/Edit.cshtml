@@ -1,0 +1,77 @@
+@model Rules
+@{Contest c=ViewBag.C;bool admin=ViewBag.Admin;}
+<div class="row"><h1>@c.Title</h1><a href="/Manage/Report/@c.Id">گزارش عملکرد ←</a></div>
+<section>
+<div class="row"><b>@(c.Live==null?"هنوز منتشر نشده":(c.Open?"ورود فعال":"ورود بسته")+" · نسخه "+c.Live)</b>
+@if(c.Live!=null){<a dir="ltr" target="_blank" rel="noopener" href="/c/@c.Slug">/c/@c.Slug ↗</a>}
+</div>
+<p>هر بخش را جداگانه ذخیره کنید. انتشار، پیش‌نویس ذخیره‌شده را برای ورودهای جدید فعال می‌کند. شرکت‌کنندگان فعلی نسخه قبلی را ادامه می‌دهند.</p>
+@if(admin){
+<form method="post" asp-action="Update" asp-route-id="@c.Id" class="row" data-confirm="وضعیت ورود شرکت‌کنندگان تغییر کند؟">
+<input type="hidden" name="revision" value="@c.Revision">
+<button name="op" value="publish" disabled="@(Model.Items.Count==0)">انتشار و فعال‌سازی</button>
+@if(c.Live!=null){<button class="light" name="op" value="toggle">@(c.Open?"بستن ورود":"باز کردن ورود")</button>}
+</form>}
+</section>
+<details><summary>تنظیمات و ظاهر مسابقه</summary>
+<form method="post" asp-action="Update" asp-route-id="@c.Id" class="stack">
+<input type="hidden" name="revision" value="@c.Revision">
+<div class="grid">
+<label>عنوان<input asp-for="Title" required></label>
+<label>نام مدرسه<input asp-for="School" required></label>
+<label>رنگ<select asp-for="Theme"><option value="blue">نیلی</option><option value="green">سبز</option><option value="plum">ارغوانی</option></select></label>
+</div>
+<label>توضیحات<textarea asp-for="Intro"></textarea></label>
+<div class="grid">
+<label>زمان هر سؤال (ثانیه)<input asp-for="Seconds" min="3" max="600" required></label>
+<label>امتیاز درست<input asp-for="Points" min="1" max="100" required></label>
+<label>کسر امتیاز اشتباه<input asp-for="Penalty" min="0" max="100" required></label>
+<label>کسر امتیاز بی‌پاسخ<input asp-for="TimeoutPenalty" min="0" max="100" required></label>
+<label>دفعات شرکت<input asp-for="Attempts" min="1" max="10" required></label>
+<label>مکث به ثانیه (۰ برای ادامه دستی)<input asp-for="Feedback" min="0" max="60" required></label>
+<label>شروع ورود (میلادی، تهران)<input asp-for="Starts" type="datetime-local"></label>
+<label>پایان ورود (میلادی، تهران)<input asp-for="Ends" type="datetime-local"></label>
+</div>
+<div class="grid">
+<label><input asp-for="Shuffle"> ترتیب تصادفی سؤال‌ها</label>
+<label><input asp-for="Mix"> ترتیب تصادفی گزینه‌ها</label>
+<label><input asp-for="Reveal"> نمایش پاسخ درست</label>
+<label><input asp-for="Results"> نمایش نمره نهایی</label>
+<label><input asp-for="AskClass"> دریافت پایه و کلاس</label>
+<label><input asp-for="AskSchool"> دریافت نام مدرسه</label>
+<label><input asp-for="Codes"> الزام کد شرکت</label>
+</div><small>بدون کد، محدودیت شرکت فقط در همان مرورگر اعمال می‌شود.</small>
+<button name="op" value="settings">ذخیره تنظیمات</button></form></details>
+@if(admin){
+<details><summary>کدهای شرکت و دسترسی ناظران</summary>
+<p>کدها فقط یک بار قابل دریافت هستند. برای استفاده، الزام کد را در تنظیمات فعال و منتشر کنید.</p>
+<form method="post" asp-action="Codes" asp-route-id="@c.Id" class="grid"><label>تعداد کد<input type="number" min="1" max="3000" name="count" value="30"></label><button>دریافت CSV کدها</button></form>
+@foreach(IdentityUser u in ViewBag.Mods){
+<form method="post" asp-action="Grant" asp-route-id="@c.Id" class="row">
+<input type="hidden" name="uid" value="@u.Id">@u.UserName
+<button class="light">@(((List<string>)ViewBag.Grants).Contains(u.Id)?"حذف دسترسی":"اعطای دسترسی")</button></form>}
+</details>}
+<h2>سؤال‌های پیش‌نویس · @Model.Items.Count</h2>
+<details><summary>ورود گروهی سؤال‌ها از CSV</summary>
+<a href="/sample.csv" download>دریافت نمونه</a><p>فایل UTF-8 با ۸ ستون، شماره گزینه درست از ۱ تا ۴، زمان و توضیح اختیاری</p>
+<form method="post" asp-action="Update" asp-route-id="@c.Id" class="stack">
+<input type="hidden" name="revision" value="@c.Revision">
+<input type="file" accept=".csv"><textarea id="csv" name="csv" required dir="ltr"></textarea>
+<button name="op" value="import">پیش‌نمایش</button></form></details>
+@for(int i=-1;i<Model.Items.Count;i++){
+var q=i<0?new Question():Model.Items[i];
+<details><summary>@(i<0?"＋ سؤال جدید":(i+1)+" · "+q.Text)</summary>
+<form method="post" asp-action="Update" asp-route-id="@c.Id" class="stack">
+<input type="hidden" name="revision" value="@c.Revision"><input type="hidden" name="index" value="@i">
+<label>صورت سؤال<textarea name="Text" required maxlength="1200">@q.Text</textarea></label>
+<div class="grid">
+@for(int j=0;j<4;j++){<label>گزینه @(j+1)<input name="Options[@j]" value="@q.Options[j]" required maxlength="500"></label>}
+<label>شماره گزینه درست<input name="Correct" value="@q.Correct" type="number" min="1" max="4" required></label>
+<label>زمان اختصاصی (ثانیه)<input name="Seconds" value="@q.Seconds" type="number" min="3" max="600" placeholder="@Model.Seconds"></label>
+</div>
+<label>توضیح پاسخ<textarea name="Note" maxlength="1200">@q.Note</textarea></label>
+<button name="op" value="question">ذخیره سؤال</button></form>
+@if(i>=0){<form method="post" asp-action="Update" asp-route-id="@c.Id" data-confirm="این سؤال از پیش‌نویس حذف شود؟">
+<input type="hidden" name="revision" value="@c.Revision"><input type="hidden" name="index" value="@i">
+<button class="light" name="op" value="delete">حذف سؤال</button></form>}
+</details>}

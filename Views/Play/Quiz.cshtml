@@ -1,0 +1,15 @@
+@model Rules
+@{ViewData["Player"]=true;ViewData["School"]=Model.School;ViewData["Title"]=Model.Title;ViewData["Theme"]=Model.Theme;}
+<div id="quiz" data-url="/quiz/@ViewBag.Id/state">
+@Html.AntiForgeryToken()
+<h3>@Model.Title</h3>
+<section>
+<div class="row"><strong id="counter">دریافت سؤال…</strong><b id="timer" role="timer"></b></div>
+<progress id="bar" max="1" value="0"></progress>
+<h2 class="pre" id="question"></h2>
+<div id="options" class="stack"></div>
+<div aria-live="polite" id="notice"></div>
+<button id="next" class="full" hidden>سؤال بعدی ←</button>
+</section>
+<noscript>جاوااسکریپت مرورگر را فعال کنید.</noscript>
+</div>

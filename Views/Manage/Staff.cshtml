@@ -1,0 +1,17 @@
+@model List<(IdentityUser User,string Role)>
+<h1>کارکنان</h1>
+<section><p>حداقل ۱۲ نویسه شامل حروف بزرگ و کوچک انگلیسی، عدد و نماد</p>
+<form method="post" asp-action="Staff" class="grid">
+<label>نام کاربری<input name="username" dir="ltr" required></label>
+<label>گذرواژه<input name="password" dir="ltr" type="password" minlength="12" required autocomplete="new-password"></label>
+<label>نقش<select name="role"><option value="Moderator">ناظر</option>@if(User.IsInRole("Owner")){<option value="Admin">مدیر</option>}</select></label>
+<button>ایجاد کاربر</button></form></section>
+@foreach(var row in Model){
+<section class="row"><b>@row.User.UserName · @row.Role</b>
+@if(row.Role=="Moderator"||row.Role=="Admin"&&User.IsInRole("Owner")){
+<form method="post" asp-action="Staff"><input type="hidden" name="uid" value="@row.User.Id">
+<button class="light">@(row.User.LockoutEnd>DateTimeOffset.UtcNow?"فعال‌سازی":"غیرفعال‌سازی")</button></form>}
+</section>}
+<details><summary>۱۰۰ فعالیت اخیر</summary>
+@foreach(Log l in ViewBag.Logs){<p>@Clock.Local(l.At) · @l.Actor · @l.Event · #@l.ContestId</p>}
+</details>

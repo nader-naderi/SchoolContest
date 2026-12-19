@@ -1,0 +1,12 @@
+@model List<Question>
+@{Contest c=ViewBag.C;}
+<h1>پیش‌نمایش @Model.Count سؤال</h1>
+@foreach(var q in Model){
+<section><h3>@q.Text</h3>
+@for(var i=0;i<4;i++){<p>@(q.Correct==i+1?"✓":"") @q.Options[i]</p>}
+<small>@q.Seconds · @q.Note</small></section>
+}
+<form asp-action="Update" asp-route-id="@c.Id" method="post" class="row">
+<input type="hidden" name="revision" value="@c.Revision"><input type="hidden" name="confirm" value="yes">
+<textarea hidden name="csv">@ViewBag.Csv</textarea><button name="op" value="import">افزودن به پیش‌نویس</button>
+<a href="/Manage/Edit/@c.Id">انصراف</a></form>

@@ -1,0 +1,28 @@
+@model Rules
+@{
+Contest c=ViewBag.Contest;
+ViewData["Player"]=true;ViewData["School"]=Model.School;ViewData["Title"]=Model.Title;ViewData["Theme"]=Model.Theme;
+}
+<section class="welcome">
+<img src="/cup.svg" width="160" alt="">
+<h1>@Model.Title</h1>
+<p class="pre">@Model.Intro</p>
+<div class="tags"><b>@Model.Items.Count سؤال</b><b>@(Model.Items.Any(x=>x.Seconds!=null)?"زمان متغیر":Model.Seconds+" ثانیه برای هر سؤال")</b><b>@Model.Attempts فرصت</b></div>
+</section>
+<section>
+@if(TempData["Error"] is string error){<p class="error">@error</p>}
+@if(ViewBag.Resume!=null){<a class="button full" href="/quiz/@ViewBag.Resume">ادامه مسابقه</a>}
+else if(!c.Open||!Model.Available){<h2>ورود به مسابقه در حال حاضر بسته است.</h2>}
+else{
+<form class="stack" method="post" action="/c/@c.Slug">
+@Html.AntiForgeryToken()
+<input type="hidden" name="version" value="@c.Live">
+<label>نام و نام خانوادگی<input name="name" required maxlength="80" autocomplete="name"></label>
+@if(Model.AskClass){<label>پایه و کلاس<input name="grade" maxlength="60" required></label>}
+@if(Model.AskSchool){<label>مدرسه<input name="school" maxlength="80" required></label>}
+@if(Model.Codes){<label>کد شرکت<input name="code" dir="ltr" maxlength="80" required autocomplete="off"></label>}
+<small>نام، مشخصات و پاسخ‌های شما برای ارزیابی در اختیار مسئولان مسابقه قرار می‌گیرد. با شروع، زمان سؤال اول محاسبه می‌شود.</small>
+<button>شروع مسابقه ←</button>
+</form>
+}
+</section>

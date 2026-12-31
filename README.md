@@ -1,5 +1,12 @@
 # زنگ مسابقه | School Contest
 
+## Engineering portfolio overview
+
+A Persian-first examination/competition platform. **Engineering value:** compact MVC architecture, immutable published contest editions, timed/admission workflows, per-contest authorization, transactional persistence and concurrent admission regression checks. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the student/staff request paths, data lifecycle and security controls. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) records deployment boundaries; [.github/workflows/ci.yml](.github/workflows/ci.yml) defines isolated PostgreSQL, container and browser checks.
+
+The repository is source evidence, not a guarantee of current production availability, security certification or live test status. Run verification against an isolated development database only. The existing operational instructions below remain intact; no code, workflows, deployed service or data changed in this README review.
+
+
 One Persian RTL school, multiple independent competitions. ASP.NET Core MVC 10, EF Core, PostgreSQL, Identity, local Vazirmatn and plain JavaScript. No third-party browser services. The announcement URL is /c/your-slug. Staff enter at /Manage/Login. GET /health checks database reachability.
 
 ## First deployment on Liara
